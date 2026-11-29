@@ -7,6 +7,7 @@ import { SimulationController } from './core/controller/SimulationController'
 import type { SimulationState } from './core/controller/SimulationState'
 import { SimulationEngine } from './core/engine/SimulationEngine'
 import { BasicStrategy } from './core/engine/strategies/BasicStrategy'
+import { OptimizedStrategy } from './core/engine/strategies/OptimizedStrategy'
 import { GameRules } from './core/rules/GameRules'
 import './App.css'
 
@@ -18,6 +19,7 @@ function App() {
   }, [])
   const [state, setState] = useState<SimulationState>(() => controller.getState())
   const [revision, setRevision] = useState(0)
+  const [strategy, setStrategy] = useState<'basic' | 'optimized'>('basic')
 
   useEffect(() => controller.subscribe({ onStateChange: (nextState) => { setState(nextState); setRevision((value) => value + 1) } }), [controller])
 
@@ -39,7 +41,7 @@ function App() {
         <p>Un universo de células, generación tras generación.</p>
       </header>
       <section className="workspace" aria-label="Simulación">
-        <Controls key={`${state.board.width}-${state.board.height}`} isRunning={state.isRunning} width={state.board.width} height={state.board.height} onStart={() => controller.start()} onPause={() => controller.pause()} onStep={() => controller.step()} onReset={() => controller.reset()} onResize={(width, height) => controller.resize(width, height)} onRulesChange={(birth, survival) => controller.setRules(new GameRules({ birth, survival }))} />
+        <Controls key={`${state.board.width}-${state.board.height}`} isRunning={state.isRunning} width={state.board.width} height={state.board.height} strategy={strategy} onStrategyChange={(nextStrategy) => { setStrategy(nextStrategy); controller.setStrategy(nextStrategy === 'optimized' ? new OptimizedStrategy((width, height) => new Board(width, height)) : new BasicStrategy((width, height) => new Board(width, height))) }} onStart={() => controller.start()} onPause={() => controller.pause()} onStep={() => controller.step()} onReset={() => controller.reset()} onResize={(width, height) => controller.resize(width, height)} onRulesChange={(birth, survival) => controller.setRules(new GameRules({ birth, survival }))} />
         <GameBoard board={state.board} revision={revision} onToggleCell={(x, y) => controller.toggleCell(x, y)} />
         <Statistics generation={state.generation} aliveCells={aliveCells} />
       </section>
