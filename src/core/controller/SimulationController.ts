@@ -4,6 +4,7 @@ import type { ISimulationEngine } from '../contracts/ISimulationEngine'
 import type { ISimulationObserver } from '../contracts/ISimulationObserver'
 import type { SimulationState } from './SimulationState'
 import type { BoardFactory } from '../contracts/BoardFactory'
+import type { IGameRules } from '../contracts/IGameRules'
 
 export const DEFAULT_INTERVAL_MS = 100
 export const MIN_INTERVAL_MS = 16
@@ -52,6 +53,11 @@ export class SimulationController implements ISimulationController {
     this.stopTimer()
     this.board = this.createBoard(width, height)
     this.generation = 0
+    this.notify()
+  }
+
+  setRules(rules: IGameRules): void {
+    this.engine.setRules(rules)
     this.notify()
   }
 
