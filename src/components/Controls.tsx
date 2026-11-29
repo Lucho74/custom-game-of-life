@@ -10,9 +10,11 @@ interface ControlsProps {
   readonly onReset: () => void
   readonly onResize: (width: number, height: number) => void
   readonly onRulesChange: (birth: number[], survival: number[]) => void
+  readonly strategy: 'basic' | 'optimized'
+  readonly onStrategyChange: (strategy: 'basic' | 'optimized') => void
 }
 
-export default function Controls({ isRunning, width, height, onStart, onPause, onStep, onReset, onResize, onRulesChange }: ControlsProps) {
+export default function Controls({ isRunning, width, height, onStart, onPause, onStep, onReset, onResize, onRulesChange, strategy, onStrategyChange }: ControlsProps) {
   const [nextWidth, setNextWidth] = useState(width)
   const [nextHeight, setNextHeight] = useState(height)
   const [birth, setBirth] = useState('3')
@@ -46,6 +48,8 @@ export default function Controls({ isRunning, width, height, onStart, onPause, o
       <label>Supervivencia <input type="text" value={survival} onChange={(event) => setSurvival(event.target.value)} /></label>
       <button type="button" onClick={applyRules} disabled={isRunning}>Aplicar reglas</button>
       {rulesError && <span className="rules-error" role="alert">{rulesError}</span>}
+      <span className="size-label">Algoritmo de simulación</span>
+      <label>Estrategia <select value={strategy} disabled={isRunning} onChange={(event) => onStrategyChange(event.target.value as 'basic' | 'optimized')}><option value="basic">Básica</option><option value="optimized">Optimizada</option></select></label>
     </div>
   )
 }
