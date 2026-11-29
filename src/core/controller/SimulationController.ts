@@ -5,6 +5,7 @@ import type { ISimulationObserver } from '../contracts/ISimulationObserver'
 import type { SimulationState } from './SimulationState'
 import type { BoardFactory } from '../contracts/BoardFactory'
 import type { IGameRules } from '../contracts/IGameRules'
+import type { ISimulationStrategy } from '../contracts/ISimulationStrategy'
 
 export const DEFAULT_INTERVAL_MS = 100
 export const MIN_INTERVAL_MS = 16
@@ -58,6 +59,11 @@ export class SimulationController implements ISimulationController {
 
   setRules(rules: IGameRules): void {
     this.engine.setRules(rules)
+    this.notify()
+  }
+
+  setStrategy(strategy: ISimulationStrategy): void {
+    this.engine.setStrategy(strategy)
     this.notify()
   }
 
