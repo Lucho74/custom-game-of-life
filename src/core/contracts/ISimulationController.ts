@@ -5,6 +5,7 @@ export interface ISimulationController {
   start(): void
   pause(): void
   reset(): void
+  resize(width: number, height: number): void
   step(): void
   setSpeed(intervalMs: number): void
   toggleCell(x: number, y: number): void
