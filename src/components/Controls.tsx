@@ -9,11 +9,27 @@ interface ControlsProps {
   readonly onStep: () => void
   readonly onReset: () => void
   readonly onResize: (width: number, height: number) => void
+  readonly onRulesChange: (birth: number[], survival: number[]) => void
 }
 
-export default function Controls({ isRunning, width, height, onStart, onPause, onStep, onReset, onResize }: ControlsProps) {
+export default function Controls({ isRunning, width, height, onStart, onPause, onStep, onReset, onResize, onRulesChange }: ControlsProps) {
   const [nextWidth, setNextWidth] = useState(width)
   const [nextHeight, setNextHeight] = useState(height)
+  const [birth, setBirth] = useState('3')
+  const [survival, setSurvival] = useState('2,3')
+  const [rulesError, setRulesError] = useState('')
+
+  const applyRules = () => {
+    const parse = (value: string) => value.split(',').map((item) => Number(item.trim()))
+    const nextBirth = parse(birth)
+    const nextSurvival = parse(survival)
+    if ([...nextBirth, ...nextSurvival].some((value) => !Number.isInteger(value) || value < 0 || value > 8)) {
+      setRulesError('Usá números enteros entre 0 y 8, separados por comas.')
+      return
+    }
+    setRulesError('')
+    onRulesChange(nextBirth, nextSurvival)
+  }
 
   return (
     <div className="controls" role="group" aria-label="Controles de simulación">
@@ -25,6 +41,11 @@ export default function Controls({ isRunning, width, height, onStart, onPause, o
       <label>Ancho <input type="number" min="5" max="100" value={nextWidth} onChange={(event) => setNextWidth(Number(event.target.value))} /></label>
       <label>Alto <input type="number" min="5" max="60" value={nextHeight} onChange={(event) => setNextHeight(Number(event.target.value))} /></label>
       <button type="button" onClick={() => onResize(nextWidth, nextHeight)} disabled={isRunning || nextWidth < 5 || nextWidth > 100 || nextHeight < 5 || nextHeight > 60}>Aplicar tamaño</button>
+      <span className="size-label">Reglas (vecinos separados por comas)</span>
+      <label>Nacimiento <input type="text" value={birth} onChange={(event) => setBirth(event.target.value)} /></label>
+      <label>Supervivencia <input type="text" value={survival} onChange={(event) => setSurvival(event.target.value)} /></label>
+      <button type="button" onClick={applyRules} disabled={isRunning}>Aplicar reglas</button>
+      {rulesError && <span className="rules-error" role="alert">{rulesError}</span>}
     </div>
   )
 }

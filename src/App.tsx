@@ -39,7 +39,7 @@ function App() {
         <p>Un universo de células, generación tras generación.</p>
       </header>
       <section className="workspace" aria-label="Simulación">
-        <Controls key={`${state.board.width}-${state.board.height}`} isRunning={state.isRunning} width={state.board.width} height={state.board.height} onStart={() => controller.start()} onPause={() => controller.pause()} onStep={() => controller.step()} onReset={() => controller.reset()} onResize={(width, height) => controller.resize(width, height)} />
+        <Controls key={`${state.board.width}-${state.board.height}`} isRunning={state.isRunning} width={state.board.width} height={state.board.height} onStart={() => controller.start()} onPause={() => controller.pause()} onStep={() => controller.step()} onReset={() => controller.reset()} onResize={(width, height) => controller.resize(width, height)} onRulesChange={(birth, survival) => controller.setRules(new GameRules({ birth, survival }))} />
         <GameBoard board={state.board} revision={revision} onToggleCell={(x, y) => controller.toggleCell(x, y)} />
         <Statistics generation={state.generation} aliveCells={aliveCells} />
       </section>
