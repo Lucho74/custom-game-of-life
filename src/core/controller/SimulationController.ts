@@ -3,6 +3,7 @@ import type { ISimulationController } from '../contracts/ISimulationController'
 import type { ISimulationEngine } from '../contracts/ISimulationEngine'
 import type { ISimulationObserver } from '../contracts/ISimulationObserver'
 import type { SimulationState } from './SimulationState'
+import type { BoardFactory } from '../contracts/BoardFactory'
 
 export const DEFAULT_INTERVAL_MS = 100
 export const MIN_INTERVAL_MS = 16
@@ -14,11 +15,13 @@ export class SimulationController implements ISimulationController {
   private generation = 0
   private intervalMs: number
   private timerId: ReturnType<typeof setInterval> | null = null
+  private readonly createBoard: BoardFactory
 
-  constructor(engine: ISimulationEngine, initialBoard: IBoard, intervalMs = DEFAULT_INTERVAL_MS) {
+  constructor(engine: ISimulationEngine, initialBoard: IBoard, intervalMs = DEFAULT_INTERVAL_MS, createBoard?: BoardFactory) {
     this.engine = engine
     this.board = initialBoard
     this.intervalMs = SimulationController.validateInterval(intervalMs)
+    this.createBoard = createBoard ?? (() => { throw new Error('No se configuró una fábrica de tableros.') })
   }
 
   start(): void {
@@ -41,6 +44,13 @@ export class SimulationController implements ISimulationController {
   reset(): void {
     this.stopTimer()
     this.board.clear()
+    this.generation = 0
+    this.notify()
+  }
+
+  resize(width: number, height: number): void {
+    this.stopTimer()
+    this.board = this.createBoard(width, height)
     this.generation = 0
     this.notify()
   }
