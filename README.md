@@ -12,14 +12,12 @@ npm run dev
 ```
 
 ```sh
-npm test
 npm run build
 npm run lint
 npm run preview
 ```
 
 Las pruebas usan el ejecutor nativo de Node y no requieren dependencias adicionales.
-El build verifica también los tipos de las pruebas mediante tsconfig.tests.json.
 
 ## Estructura
 
@@ -41,7 +39,6 @@ src/
 │   ├── GameBoard.tsx
 │   ├── Controls.tsx
 │   └── Statistics.tsx
-├── tests/
 ├── App.tsx
 └── main.tsx
 ```
