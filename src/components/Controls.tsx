@@ -34,22 +34,31 @@ export default function Controls({ isRunning, width, height, onStart, onPause, o
   }
 
   return (
-    <div className="controls" role="group" aria-label="Controles de simulación">
-      <button type="button" onClick={onStart} disabled={isRunning}>Iniciar</button>
-      <button type="button" onClick={onPause} disabled={!isRunning}>Pausar</button>
-      <button type="button" onClick={onStep} disabled={isRunning}>Avanzar</button>
-      <button type="button" onClick={onReset}>Reiniciar</button>
-      <span className="size-label">Tamaño del tablero (ancho: 5–100, alto: 5–60)</span>
-      <label>Ancho <input type="number" min="5" max="100" value={nextWidth} onChange={(event) => setNextWidth(Number(event.target.value))} /></label>
-      <label>Alto <input type="number" min="5" max="60" value={nextHeight} onChange={(event) => setNextHeight(Number(event.target.value))} /></label>
-      <button type="button" onClick={() => onResize(nextWidth, nextHeight)} disabled={isRunning || nextWidth < 5 || nextWidth > 100 || nextHeight < 5 || nextHeight > 60}>Aplicar tamaño</button>
-      <span className="size-label">Reglas (vecinos separados por comas)</span>
-      <label>Nacimiento <input type="text" value={birth} onChange={(event) => setBirth(event.target.value)} /></label>
-      <label>Supervivencia <input type="text" value={survival} onChange={(event) => setSurvival(event.target.value)} /></label>
-      <button type="button" onClick={applyRules} disabled={isRunning}>Aplicar reglas</button>
-      {rulesError && <span className="rules-error" role="alert">{rulesError}</span>}
-      <span className="size-label">Algoritmo de simulación</span>
-      <label>Estrategia <select value={strategy} disabled={isRunning} onChange={(event) => onStrategyChange(event.target.value as 'basic' | 'optimized')}><option value="basic">Básica</option><option value="optimized">Optimizada</option></select></label>
+    <div className="controls" role="group" aria-label="Configuración y reglas">
+      <h2 className="controls-title">Configuración y reglas</h2>
+      <div className="control-group" role="group" aria-label="Tamaño del tablero">
+        <span className="size-label">Tamaño del tablero (ancho: 5–100, alto: 5–60)</span>
+        <label>Ancho <input type="number" min="5" max="100" value={nextWidth} onChange={(event) => setNextWidth(Number(event.target.value))} /></label>
+        <label>Alto <input type="number" min="5" max="60" value={nextHeight} onChange={(event) => setNextHeight(Number(event.target.value))} /></label>
+        <button type="button" onClick={() => onResize(nextWidth, nextHeight)} disabled={isRunning || nextWidth < 5 || nextWidth > 100 || nextHeight < 5 || nextHeight > 60}>Aplicar tamaño</button>
+      </div>
+      <div className="control-group" role="group" aria-label="Reglas">
+        <span className="size-label">Reglas (vecinos separados por comas)</span>
+        <label>Nacimiento <input type="text" value={birth} onChange={(event) => setBirth(event.target.value)} /></label>
+        <label>Supervivencia <input type="text" value={survival} onChange={(event) => setSurvival(event.target.value)} /></label>
+        <button type="button" onClick={applyRules} disabled={isRunning}>Aplicar reglas</button>
+        {rulesError && <span className="rules-error" role="alert">{rulesError}</span>}
+      </div>
+      <div className="control-group" role="group" aria-label="Algoritmo de simulación">
+        <span className="size-label">Algoritmo de simulación</span>
+        <label>Estrategia <select value={strategy} disabled={isRunning} onChange={(event) => onStrategyChange(event.target.value as 'basic' | 'optimized')}><option value="basic">Básica</option><option value="optimized">Optimizada</option></select></label>
+      </div>
+      <div className="control-actions" role="group" aria-label="Controles de simulación">
+        <button type="button" onClick={onStart} disabled={isRunning}>Iniciar</button>
+        <button type="button" onClick={onPause} disabled={!isRunning}>Pausar</button>
+        <button type="button" onClick={onStep} disabled={isRunning}>Avanzar</button>
+        <button type="button" onClick={onReset}>Reiniciar</button>
+      </div>
     </div>
   )
 }

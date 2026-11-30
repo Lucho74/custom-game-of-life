@@ -8,7 +8,28 @@ h1 { margin: 0.5rem 0; font-size: clamp(2rem, 6vw, 3rem); color: #f1f5f9; }
   border-radius: 12px;
   background: #111c2e;
 }
-.controls { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 1rem; }
+.controls { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem 1.25rem; padding: 1.25rem 1rem; }
+.controls-title { grid-column: 1 / -1; margin: 0; font-size: 1.125rem; color: #f1f5f9; }
+.control-group, .control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1rem 0.625rem;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0e1726;
+}
+.control-actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.control-actions button { width: 100%; padding: 0.85rem 1rem; }
+.controls input { width: 4rem; }
+.controls input[type="text"] { width: 3.5rem; }
+@media (max-width: 760px) {
+  .controls { grid-template-columns: 1fr; }
+  .control-actions { grid-template-columns: repeat(2, 1fr); }
+}
 .size-label { flex-basis: 100%; color: #94a3b8; font-size: 0.875rem; }
 .rules-error { flex-basis: 100%; color: #fca5a5; font-size: 0.875rem; }
 label { display: flex; align-items: center; gap: 0.4rem; }
@@ -21,8 +42,14 @@ button {
   background: #1e293b;
   color: #cbd5e1;
   font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
+button:not(:disabled):hover { background: #334155; border-color: #64748b; color: #f1f5f9; }
+button:not(:disabled):active { background: #1e293b; }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
+select:not(:disabled) { cursor: pointer; }
+select:not(:disabled):hover { border-color: #64748b; }
 .board {
   display: block;
   width: 100%;
