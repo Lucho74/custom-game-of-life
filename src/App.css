@@ -22,11 +22,13 @@ h1 { margin: 0.5rem 0; font-size: clamp(2rem, 6vw, 3rem); color: #f1f5f9; }
   border-radius: 10px;
   background: #0e1726;
 }
-.control-actions { grid-column: 1 / -1; gap: 0.75rem; }
+.control-actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.control-actions button { width: 100%; padding: 0.85rem 1rem; }
 .controls input { width: 4rem; }
 .controls input[type="text"] { width: 3.5rem; }
 @media (max-width: 760px) {
   .controls { grid-template-columns: 1fr; }
+  .control-actions { grid-template-columns: repeat(2, 1fr); }
 }
 .size-label { flex-basis: 100%; color: #94a3b8; font-size: 0.875rem; }
 .rules-error { flex-basis: 100%; color: #fca5a5; font-size: 0.875rem; }
