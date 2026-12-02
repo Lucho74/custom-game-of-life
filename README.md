@@ -55,27 +55,19 @@ board.setCell(10, 5, true)
 board.isAlive(10, 5)
 board.clear()
 
-const connectedBoard = new Board(40, 20, 'toroidal')
 const conway = new GameRules()
 const highLife = new GameRules({ birth: [3, 6], survival: [2, 3] })
 highLife.nextState(false, 6)
 ```
 
 - El tablero comienza vacío. setCell activa o desactiva una célula; clear limpia todas.
-- El modo finite es el predeterminado: isAlive devuelve false fuera del tablero.
-- El modo toroidal conecta extremos opuestos en ambos ejes, incluso para coordenadas a varias vueltas de distancia.
-- setCell exige coordenadas internas en ambos modos; nunca envuelve las escrituras.
+- isAlive devuelve false fuera del tablero; los bordes son finitos.
+- setCell exige coordenadas internas y nunca envuelve las escrituras.
 - Consultas y escrituras rechazan coordenadas fraccionarias, infinitas o que no sean enteros seguros con RangeError.
 - Las dimensiones inválidas, el producto inseguro de dimensiones y los modos desconocidos producen RangeError. La memoria disponible limita el tamaño máximo.
 - GameRules aplica B3/S23 por defecto. birth y survival aceptan listas independientes de vecinos entre 0 y 8, incluyendo listas vacías.
 - La configuración se copia al construir las reglas. Cambiar los arrays originales no modifica el comportamiento.
 - Los valores de vecinos inválidos producen RangeError tanto al configurar como al evaluar.
-
-IBoard incorpora boundaryMode de solo lectura. El motor debe conservarlo al crear
-el tablero siguiente. Puede consultar los ocho vecinos a través de isAlive sin
-reimplementar el tratamiento de los bordes. En tableros toroidales pequeños,
-varias posiciones vecinas pueden corresponder a la misma célula; se cuentan las
-ocho posiciones relativas.
 
 Board no calcula generaciones. GameRules solo evalúa el estado de una célula a
 partir de su estado actual y cantidad de vecinos vivos.
