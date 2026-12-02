@@ -5,11 +5,22 @@ const MIN_SPEED_MS = 20
 const MAX_SPEED_MS = 1000
 const SPEED_STEP_MS = 10
 
+const parseNeighbors = (value: string) => value.split(',').map((item) => Number(item.trim()))
+
+// Dos listas son la misma regla si tienen los mismos valores, sin importar orden ni repetidos.
+const sameNeighbors = (first: readonly number[], second: readonly number[]) => {
+  const firstSet = new Set(first)
+  const secondSet = new Set(second)
+  return firstSet.size === secondSet.size && [...firstSet].every((value) => secondSet.has(value))
+}
+
 interface ControlsProps {
   readonly isRunning: boolean
   readonly width: number
   readonly height: number
   readonly intervalMs: number
+  readonly appliedBirth: readonly number[]
+  readonly appliedSurvival: readonly number[]
   readonly onStart: () => void
   readonly onPause: () => void
   readonly onStep: () => void
@@ -21,17 +32,16 @@ interface ControlsProps {
   readonly onStrategyChange: (strategy: 'basic' | 'optimized') => void
 }
 
-export default function Controls({ isRunning, width, height, intervalMs, onStart, onPause, onStep, onReset, onResize, onSpeedChange, onRulesChange, strategy, onStrategyChange }: ControlsProps) {
+export default function Controls({ isRunning, width, height, intervalMs, appliedBirth, appliedSurvival, onStart, onPause, onStep, onReset, onResize, onSpeedChange, onRulesChange, strategy, onStrategyChange }: ControlsProps) {
   const [nextWidth, setNextWidth] = useState(width)
   const [nextHeight, setNextHeight] = useState(height)
-  const [birth, setBirth] = useState('3')
-  const [survival, setSurvival] = useState('2,3')
+  const [birth, setBirth] = useState(appliedBirth.join(','))
+  const [survival, setSurvival] = useState(appliedSurvival.join(','))
   const [rulesError, setRulesError] = useState('')
 
   const applyRules = () => {
-    const parse = (value: string) => value.split(',').map((item) => Number(item.trim()))
-    const nextBirth = parse(birth)
-    const nextSurvival = parse(survival)
+    const nextBirth = parseNeighbors(birth)
+    const nextSurvival = parseNeighbors(survival)
     if ([...nextBirth, ...nextSurvival].some((value) => !Number.isInteger(value) || value < 0 || value > 8)) {
       setRulesError('Usá números enteros entre 0 y 8, separados por comas.')
       return
@@ -40,6 +50,9 @@ export default function Controls({ isRunning, width, height, intervalMs, onStart
     onRulesChange(nextBirth, nextSurvival)
   }
 
+  const sizeUnchanged = nextWidth === width && nextHeight === height
+  const rulesUnchanged = sameNeighbors(parseNeighbors(birth), appliedBirth) && sameNeighbors(parseNeighbors(survival), appliedSurvival)
+
   return (
     <div className="controls" role="group" aria-label="Configuración y reglas">
       <h2 className="controls-title">Configuración y reglas</h2>
@@ -47,13 +60,13 @@ export default function Controls({ isRunning, width, height, intervalMs, onStart
         <span className="size-label">Tamaño del tablero (ancho: 5–100, alto: 5–60)</span>
         <label>Ancho <input type="number" min="5" max="100" value={nextWidth} onChange={(event) => setNextWidth(Number(event.target.value))} /></label>
         <label>Alto <input type="number" min="5" max="60" value={nextHeight} onChange={(event) => setNextHeight(Number(event.target.value))} /></label>
-        <button type="button" onClick={() => onResize(nextWidth, nextHeight)} disabled={isRunning || nextWidth < 5 || nextWidth > 100 || nextHeight < 5 || nextHeight > 60}>Aplicar tamaño</button>
+        <button type="button" onClick={() => onResize(nextWidth, nextHeight)} disabled={isRunning || sizeUnchanged || nextWidth < 5 || nextWidth > 100 || nextHeight < 5 || nextHeight > 60}>Aplicar tamaño</button>
       </div>
       <div className="control-group" role="group" aria-label="Reglas">
         <span className="size-label">Reglas (vecinos separados por comas)</span>
         <label>Nacimiento <input type="text" value={birth} onChange={(event) => setBirth(event.target.value)} /></label>
         <label>Supervivencia <input type="text" value={survival} onChange={(event) => setSurvival(event.target.value)} /></label>
-        <button type="button" onClick={applyRules} disabled={isRunning}>Aplicar reglas</button>
+        <button type="button" onClick={applyRules} disabled={isRunning || rulesUnchanged}>Aplicar reglas</button>
         {rulesError && <span className="rules-error" role="alert">{rulesError}</span>}
       </div>
       <div className="control-group" role="group" aria-label="Algoritmo de simulación">
