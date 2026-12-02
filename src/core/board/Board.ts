@@ -1,25 +1,19 @@
-import type { BoundaryMode, IBoard } from '../contracts/IBoard.ts'
+import type { IBoard } from '../contracts/IBoard.ts'
 
 export class Board implements IBoard {
   readonly #width: number
   readonly #height: number
-  readonly #boundaryMode: BoundaryMode
   readonly #cells: Uint8Array
 
-  constructor(width: number, height: number, boundaryMode: BoundaryMode = 'finite') {
+  constructor(width: number, height: number) {
     if (!Number.isSafeInteger(width) || width <= 0 ||
         !Number.isSafeInteger(height) || height <= 0 ||
         !Number.isSafeInteger(width * height)) {
       throw new RangeError('Las dimensiones deben ser enteros positivos y su producto debe ser seguro.')
     }
 
-    if (boundaryMode !== 'finite' && boundaryMode !== 'toroidal') {
-      throw new RangeError('El borde debe ser finite o toroidal.')
-    }
-
     this.#width = width
     this.#height = height
-    this.#boundaryMode = boundaryMode
     this.#cells = new Uint8Array(width * height)
   }
 
@@ -31,17 +25,10 @@ export class Board implements IBoard {
     return this.#height
   }
 
-  get boundaryMode(): BoundaryMode {
-    return this.#boundaryMode
-  }
-
   isAlive(x: number, y: number): boolean {
     this.validateCoordinates(x, y)
 
-    if (this.#boundaryMode === 'toroidal') {
-      x = ((x % this.#width) + this.#width) % this.#width
-      y = ((y % this.#height) + this.#height) % this.#height
-    } else if (!this.isInside(x, y)) {
+    if (!this.isInside(x, y)) {
       return false
     }
 
