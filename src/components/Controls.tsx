@@ -1,20 +1,27 @@
 import { useState } from 'react'
 
+// Rango del control de velocidad (ms entre generaciones). El controller aplica su propio mínimo.
+const MIN_SPEED_MS = 20
+const MAX_SPEED_MS = 1000
+const SPEED_STEP_MS = 10
+
 interface ControlsProps {
   readonly isRunning: boolean
   readonly width: number
   readonly height: number
+  readonly intervalMs: number
   readonly onStart: () => void
   readonly onPause: () => void
   readonly onStep: () => void
   readonly onReset: () => void
   readonly onResize: (width: number, height: number) => void
+  readonly onSpeedChange: (intervalMs: number) => void
   readonly onRulesChange: (birth: number[], survival: number[]) => void
   readonly strategy: 'basic' | 'optimized'
   readonly onStrategyChange: (strategy: 'basic' | 'optimized') => void
 }
 
-export default function Controls({ isRunning, width, height, onStart, onPause, onStep, onReset, onResize, onRulesChange, strategy, onStrategyChange }: ControlsProps) {
+export default function Controls({ isRunning, width, height, intervalMs, onStart, onPause, onStep, onReset, onResize, onSpeedChange, onRulesChange, strategy, onStrategyChange }: ControlsProps) {
   const [nextWidth, setNextWidth] = useState(width)
   const [nextHeight, setNextHeight] = useState(height)
   const [birth, setBirth] = useState('3')
@@ -52,6 +59,11 @@ export default function Controls({ isRunning, width, height, onStart, onPause, o
       <div className="control-group" role="group" aria-label="Algoritmo de simulación">
         <span className="size-label">Algoritmo de simulación</span>
         <label>Estrategia <select value={strategy} disabled={isRunning} onChange={(event) => onStrategyChange(event.target.value as 'basic' | 'optimized')}><option value="basic">Básica</option><option value="optimized">Optimizada</option></select></label>
+      </div>
+      <div className="control-group" role="group" aria-label="Velocidad de simulación">
+        <span className="size-label">Velocidad (tiempo entre generaciones)</span>
+        <label className="speed-label"><span>Más rápida</span><input type="range" min={MIN_SPEED_MS} max={MAX_SPEED_MS} step={SPEED_STEP_MS} value={intervalMs} onChange={(event) => onSpeedChange(Number(event.target.value))} aria-label="Intervalo entre generaciones en milisegundos" /><span>Más lenta</span></label>
+        <output className="speed-value" aria-live="polite">{intervalMs} ms por generación</output>
       </div>
       <div className="control-actions" role="group" aria-label="Controles de simulación">
         <button type="button" onClick={onStart} disabled={isRunning}>Iniciar</button>
