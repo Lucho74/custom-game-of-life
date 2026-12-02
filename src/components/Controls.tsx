@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 // Rango del control de velocidad (ms entre generaciones). El controller aplica su propio mínimo.
+// El slider va de lento (izquierda) a rápido (derecha), así que su valor es el intervalo invertido.
 const MIN_SPEED_MS = 20
 const MAX_SPEED_MS = 1000
 const SPEED_STEP_MS = 10
@@ -75,7 +76,7 @@ export default function Controls({ isRunning, width, height, intervalMs, applied
       </div>
       <div className="control-group" role="group" aria-label="Velocidad de simulación">
         <span className="size-label">Velocidad (tiempo entre generaciones)</span>
-        <label className="speed-label"><span>Más rápida</span><input type="range" min={MIN_SPEED_MS} max={MAX_SPEED_MS} step={SPEED_STEP_MS} value={intervalMs} onChange={(event) => onSpeedChange(Number(event.target.value))} aria-label="Intervalo entre generaciones en milisegundos" /><span>Más lenta</span></label>
+        <label className="speed-label"><span>Más lenta</span><input type="range" min={MIN_SPEED_MS} max={MAX_SPEED_MS} step={SPEED_STEP_MS} value={MIN_SPEED_MS + MAX_SPEED_MS - intervalMs} onChange={(event) => onSpeedChange(MIN_SPEED_MS + MAX_SPEED_MS - Number(event.target.value))} aria-label="Velocidad de la simulación: izquierda más lenta, derecha más rápida" /><span>Más rápida</span></label>
         <output className="speed-value" aria-live="polite">{intervalMs} ms por generación</output>
       </div>
       <div className="control-actions" role="group" aria-label="Controles de simulación">

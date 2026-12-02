@@ -26,7 +26,8 @@ function App() {
 
   const showNotice = (text: string) => setNotice({ id: ++noticeId.current, text })
 
-  useEffect(() => controller.subscribe({ onStateChange: (nextState) => { setState(nextState); setRevision((value) => value + 1) } }), [controller])
+  useEffect(() => controller.subscribe({ onStateChange: (nextState) => 
+    { setState(nextState); setRevision((value) => value + 1) } }), [controller])
 
   useEffect(() => {
     if (!notice) return
