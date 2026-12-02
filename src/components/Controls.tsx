@@ -67,7 +67,7 @@ export default function Controls({ isRunning, width, height, intervalMs, applied
         <label>Nacimiento <input type="text" value={birth} onChange={(event) => setBirth(event.target.value)} /></label>
         <label>Supervivencia <input type="text" value={survival} onChange={(event) => setSurvival(event.target.value)} /></label>
         <button type="button" onClick={applyRules} disabled={isRunning || rulesUnchanged}>Aplicar reglas</button>
-        {rulesError && <span className="rules-error" role="alert">{rulesError}</span>}
+        <span className="rules-error" role="alert">{rulesError}</span>
       </div>
       <div className="control-group" role="group" aria-label="Algoritmo de simulación">
         <span className="size-label">Algoritmo de simulación</span>
