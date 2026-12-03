@@ -64,7 +64,33 @@ function App() {
       <section className="workspace" aria-label="Simulación">
         {/* Panel de controles. Recibe los valores actuales y una función por cada acción, */}
         {/* que llama al controlador. La key lo reinicia cuando cambia el tamaño del tablero. */}
-        <Controls key={`${state.board.width}-${state.board.height}`} isRunning={state.isRunning} width={state.board.width} height={state.board.height} intervalMs={state.intervalMs} appliedBirth={rules.birth} appliedSurvival={rules.survival} onSpeedChange={(intervalMs) => controller.setSpeed(intervalMs)} strategy={strategy} onStrategyChange={(nextStrategy) => { setStrategy(nextStrategy); controller.setStrategy(nextStrategy === 'optimized' ? new OptimizedStrategy((width, height) => new Board(width, height)) : new BasicStrategy((width, height) => new Board(width, height))); showNotice('Cambios aplicados') }} onStart={() => controller.start()} onPause={() => controller.pause()} onStep={() => controller.step()} onReset={() => controller.reset()} onResize={(width, height) => { controller.resize(width, height); showNotice('Cambios aplicados') }} onRulesChange={(birth, survival) => { controller.setRules(new GameRules({ birth, survival })); setRules({ birth, survival }); showNotice('Cambios aplicados') }} />
+        <Controls
+          key={`${state.board.width}-${state.board.height}`}
+          isRunning={state.isRunning}
+          width={state.board.width}
+          height={state.board.height}
+          intervalMs={state.intervalMs}
+          appliedBirth={rules.birth}
+          appliedSurvival={rules.survival}
+          onSpeedChange={(intervalMs) => controller.setSpeed(intervalMs)}
+          strategy={strategy}
+          onStrategyChange={(nextStrategy) => {
+            setStrategy(nextStrategy);
+            controller.setStrategy(nextStrategy === 'optimized'
+            ? new OptimizedStrategy((width, height) => new Board(width, height))
+            : new BasicStrategy((width, height) => new Board(width, height)));
+            showNotice('Cambios aplicados') 
+            }} 
+          onStart={() => controller.start()}
+          onPause={() => controller.pause()}
+          onStep={() => controller.step()}
+          onReset={() => controller.reset()}
+          onResize={(width, height) => { controller.resize(width, height); showNotice('Cambios aplicados') }}
+          onRulesChange={(birth, survival) => {
+            controller.setRules(new GameRules({ birth, survival }));
+            setRules({ birth, survival }); showNotice('Cambios aplicados')
+            }}
+          />
         {/* Tablero dibujado y estadísticas. */}
         <GameBoard board={state.board} revision={revision} onToggleCell={(x, y) => controller.toggleCell(x, y)} />
         <Statistics generation={state.generation} aliveCells={aliveCells} />
