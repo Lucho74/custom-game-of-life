@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // Rango del control de velocidad (ms entre generaciones). El controller aplica su propio mínimo.
 // El slider va de lento (izquierda) a rápido (derecha), así que su valor es el intervalo invertido.
@@ -6,6 +6,9 @@ import { useState } from 'react'
 const MIN_SPEED_MS = 20
 const MAX_SPEED_MS = 1000
 const SPEED_STEP_MS = 10
+
+// Cuánto tiempo se muestra el error de las reglas antes de ocultarse.
+const ERROR_DURATION_MS = 4000
 
 // Convierte un texto como "2,3" en una lista de números.
 const parseNeighbors = (value: string) => value.split(',').map((item) => Number(item.trim()))
@@ -42,17 +45,24 @@ export default function Controls({ isRunning, width, height, intervalMs, applied
   const [nextHeight, setNextHeight] = useState(height)
   const [birth, setBirth] = useState(appliedBirth.join(','))
   const [survival, setSurvival] = useState(appliedSurvival.join(','))
-  const [rulesError, setRulesError] = useState('')
+  const [rulesError, setRulesError] = useState<{ text: string } | null>(null)
+
+  // Cada error nuevo es un objeto nuevo: el timer se reinicia y el aviso se oculta a los 4 segundos.
+  useEffect(() => {
+    if (!rulesError) return
+    const timeoutId = setTimeout(() => setRulesError(null), ERROR_DURATION_MS)
+    return () => clearTimeout(timeoutId)
+  }, [rulesError])
 
   // Valida las reglas escritas y, si están bien, las aplica.
   const applyRules = () => {
     const nextBirth = parseNeighbors(birth)
     const nextSurvival = parseNeighbors(survival)
     if ([...nextBirth, ...nextSurvival].some((value) => !Number.isInteger(value) || value < 0 || value > 8)) {
-      setRulesError('Usá números enteros entre 0 y 8, separados por comas.')
+      setRulesError({ text: 'Usá números enteros entre 0 y 8, separados por comas.' })
       return
     }
-    setRulesError('')
+    setRulesError(null)
     onRulesChange(nextBirth, nextSurvival)
   }
 
@@ -76,7 +86,7 @@ export default function Controls({ isRunning, width, height, intervalMs, applied
         <label>Nacimiento <input type="text" value={birth} onChange={(event) => setBirth(event.target.value)} /></label>
         <label>Supervivencia <input type="text" value={survival} onChange={(event) => setSurvival(event.target.value)} /></label>
         <button type="button" onClick={applyRules} disabled={isRunning || rulesUnchanged}>Aplicar reglas</button>
-        <span className="rules-error" role="alert">{rulesError}</span>
+        <span className="rules-error" role="alert">{rulesError?.text}</span>
       </div>
       {/* Selección del algoritmo. */}
       <div className="control-group" role="group" aria-label="Algoritmo de simulación">
