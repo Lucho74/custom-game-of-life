@@ -2,16 +2,21 @@ import { useEffect, useRef } from 'react'
 import type { MouseEvent } from 'react'
 import type { IBoard } from '../core/contracts/IBoard'
 
+// Props: tablero a dibujar, revisión y qué hacer al hacer clic en una célula.
 interface GameBoardProps {
   readonly board: IBoard
   readonly revision: number
   readonly onToggleCell: (x: number, y: number) => void
 }
 
+// Dibuja el tablero en un canvas.
 export default function GameBoard({ board, revision, onToggleCell }: GameBoardProps) {
+  // Referencia al canvas y tamaño de cada célula en píxeles.
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const cellSize = 20
 
+  // Redibuja todo: fondo, grilla y células vivas. Usa revision porque el tablero
+  // puede cambiar por dentro sin cambiar de referencia.
   useEffect(() => {
     const canvas = canvasRef.current
     const context = canvas?.getContext('2d')
@@ -32,6 +37,7 @@ export default function GameBoard({ board, revision, onToggleCell }: GameBoardPr
     }
   }, [board, revision])
 
+  // Convierte la posición del clic en coordenadas de célula.
   const handleClick = (event: MouseEvent<HTMLCanvasElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect()
     const x = Math.floor(((event.clientX - bounds.left) / bounds.width) * board.width)

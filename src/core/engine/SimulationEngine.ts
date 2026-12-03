@@ -9,14 +9,17 @@ import type { ISimulationStrategy } from '../contracts/ISimulationStrategy'
  * concreta usa, ni gestiona tiempos ni gráficos.
  */
 export class SimulationEngine implements ISimulationEngine {
+  // Algoritmo y reglas actuales.
   private strategy: ISimulationStrategy
   private rules: IGameRules
 
+  // Recibe ambos desde afuera.
   constructor(strategy: ISimulationStrategy, rules: IGameRules) {
     this.strategy = strategy
     this.rules = rules
   }
 
+  // Delega el cálculo en la estrategia y controla que devuelva un tablero nuevo.
   nextGeneration(board: IBoard): IBoard {
     const next = this.strategy.calculate(board, this.rules)
     if (next === board) {
@@ -26,6 +29,7 @@ export class SimulationEngine implements ISimulationEngine {
     return next
   }
 
+  // Permiten cambiar el algoritmo o las reglas sin crear otro motor.
   setStrategy(strategy: ISimulationStrategy): void {
     this.strategy = strategy
   }

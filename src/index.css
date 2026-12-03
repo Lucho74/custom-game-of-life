@@ -1,3 +1,4 @@
+/* Estilos globales: fuente, colores del tema oscuro y suavizado. */
 :root {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
@@ -9,5 +10,6 @@
   -moz-osx-font-smoothing: grayscale;
   color-scheme: dark;
 }
+/* Ajustes base de tamaño de cajas y del body. */
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }

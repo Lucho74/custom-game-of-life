@@ -1,4 +1,5 @@
 {
+  // Raíz: solo apunta a las dos configuraciones (app y herramientas).
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },

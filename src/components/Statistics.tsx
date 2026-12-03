@@ -3,6 +3,7 @@ interface StatisticsProps {
   readonly aliveCells: number
 }
 
+// Muestra la generación actual y la cantidad de células vivas.
 export default function Statistics({ generation, aliveCells }: StatisticsProps) {
   return (
     <dl className="statistics">

@@ -11,12 +11,14 @@ import type { ISimulationStrategy } from '../../contracts/ISimulationStrategy'
  * - Bordes cerrados: las posiciones fuera del tablero cuentan como muertas.
  */
 export class BasicStrategy implements ISimulationStrategy {
+  // Fábrica para crear el tablero de la próxima generación.
   private readonly createBoard: BoardFactory
 
   constructor(createBoard: BoardFactory) {
     this.createBoard = createBoard
   }
 
+  // Recorre cada celda, cuenta vecinos, aplica las reglas y marca las vivas.
   calculate(board: IBoard, rules: IGameRules): IBoard {
     const { width, height } = board
     const next = this.createBoard(width, height)
@@ -32,6 +34,7 @@ export class BasicStrategy implements ISimulationStrategy {
     return next
   }
 
+  // Revisa las 8 posiciones alrededor, salteando la propia celda y las de afuera.
   private static countAliveNeighbors(board: IBoard, x: number, y: number): number {
     let count = 0
     for (let dy = -1; dy <= 1; dy++) {

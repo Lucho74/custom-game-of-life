@@ -17,6 +17,7 @@ import type { ISimulationStrategy } from '../../contracts/ISimulationStrategy'
  * Supone que rules.nextState es una función pura: depende solo de sus argumentos.
  */
 export class OptimizedStrategy implements ISimulationStrategy {
+  // Fábrica de tableros y buffer interno reutilizable.
   private readonly createBoard: BoardFactory
   private grid = new Uint8Array(0)
 
@@ -24,8 +25,10 @@ export class OptimizedStrategy implements ISimulationStrategy {
     this.createBoard = createBoard
   }
 
+  // Calcula la siguiente generación.
   calculate(board: IBoard, rules: IGameRules): IBoard {
     const { width, height } = board
+    // stride = ancho de una fila del buffer, contando las 2 columnas de borde.
     const stride = width + 2
     const size = stride * (height + 2)
 
@@ -33,6 +36,7 @@ export class OptimizedStrategy implements ISimulationStrategy {
     if (this.grid.length !== size) this.grid = new Uint8Array(size)
     const grid = this.grid
 
+    // Copia el tablero al buffer, dejando el borde libre.
     for (let y = 0; y < height; y++) {
       const row = (y + 1) * stride + 1
       for (let x = 0; x < width; x++) {
@@ -40,9 +44,11 @@ export class OptimizedStrategy implements ISimulationStrategy {
       }
     }
 
+    // Precalcula las reglas y crea el tablero de salida.
     const table = OptimizedStrategy.buildTable(rules)
     const next = this.createBoard(width, height)
 
+    // Suma directamente las 8 posiciones vecinas y busca el resultado en la tabla.
     for (let y = 0; y < height; y++) {
       const row = (y + 1) * stride + 1
       for (let x = 0; x < width; x++) {
